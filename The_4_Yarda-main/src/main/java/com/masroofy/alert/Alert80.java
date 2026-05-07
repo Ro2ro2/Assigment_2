@@ -1,5 +1,7 @@
 package com.masroofy.alert;
 
+import javax.swing.*;
+
 public class Alert80 {
 
         public void check(double percentage) {
@@ -8,7 +10,8 @@ public class Alert80 {
             }
         }
         private void triggerNotification() {
-            System.out.println("[ALERT] Warning: You have used 80% of your allowance.");
-        }
+            JOptionPane.showMessageDialog(null,
+                    "Warning: You have used 80% of your allowance!",
+                    "Budget Alert",
+                    JOptionPane.WARNING_MESSAGE);        }
     }
-

@@ -1,14 +1,14 @@
 package com.masroofy;
 
-import com.masroofy.data.DatabaseHelper;
+import com.masroofy.view.MainFrame;
+import javax.swing.*;
 
 public class App {
 
     public static void main(String[] args) {
-        DatabaseHelper databaseHelper = DatabaseHelper.getInstance();
-
-        System.out.println("Masroofy database initialized successfully.");
-
-        databaseHelper.closeConnection();
+       SwingUtilities.invokeLater(() -> {
+           MainFrame frame = new MainFrame();
+           frame.setVisible(true);
+       });
     }
 }

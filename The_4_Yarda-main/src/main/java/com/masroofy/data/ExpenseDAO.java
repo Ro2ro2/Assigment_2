@@ -16,7 +16,7 @@ public class ExpenseDAO {
 
     private final Connection conn;
     private static final DateTimeFormatter FMT =
-        DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
+            DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
 
     public ExpenseDAO() {
         this.conn = DatabaseHelper.getInstance().getConnection();
@@ -24,7 +24,7 @@ public class ExpenseDAO {
 
     public void insertExpense(Expense expense) {
         String sql = "INSERT INTO expense (cycle_id, amount, category, timestamp) " +
-                     "VALUES (?, ?, ?, ?)";
+                "VALUES (?, ?, ?, ?)";
         try (PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setInt(1, expense.getCycleId());
             ps.setDouble(2, expense.getAmount());
@@ -38,7 +38,7 @@ public class ExpenseDAO {
 
     public List<Expense> getExpensesByCycle(int cycleId) {
         String sql = "SELECT * FROM expense WHERE cycle_id = ? " +
-                     "ORDER BY timestamp DESC";
+                "ORDER BY timestamp DESC";
         List<Expense> list = new ArrayList<>();
         try (PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setInt(1, cycleId);
@@ -88,9 +88,9 @@ public class ExpenseDAO {
     // Remaining = cycle amount minus total spent
     public double getRemainingBalance(int cycleId) {
         String sql = "SELECT c.amount - COALESCE(SUM(e.amount), 0) " +
-                     "FROM allowance_cycle c " +
-                     "LEFT JOIN expense e ON e.cycle_id = c.id " +
-                     "WHERE c.id = ?";
+                "FROM allowance_cycle c " +
+                "LEFT JOIN expense e ON e.cycle_id = c.id " +
+                "WHERE c.id = ?";
         try (PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setInt(1, cycleId);
             ResultSet rs = ps.executeQuery();
@@ -103,11 +103,21 @@ public class ExpenseDAO {
 
     private Expense mapRow(ResultSet rs) throws SQLException {
         return new Expense(
-            rs.getInt("id"),
-            rs.getInt("cycle_id"),
-            rs.getDouble("amount"),
-            Category.fromString(rs.getString("category")),
-            LocalDateTime.parse(rs.getString("timestamp"), FMT)
+                rs.getInt("id"),
+                rs.getInt("cycle_id"),
+                rs.getDouble("amount"),
+                Category.fromString(rs.getString("category")),
+                LocalDateTime.parse(rs.getString("timestamp"), FMT)
         );
+    }
+    //Adding delete method to reset the cycle
+    public void deleteExpensesByCycle(int cycleId) {
+        String sql = "DELETE FROM expense WHERE cycle_id = ?";
+        try (PreparedStatement ps = conn.prepareStatement(sql)) {
+            ps.setInt(1, cycleId);
+            ps.executeUpdate();
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
     }
 }
